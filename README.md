@@ -1,3 +1,6 @@
+# Enllaç Vídeo Explicació Exercici Docker Seminari 10: 
+https://drive.google.com/file/d/18jgTL1If_FZuRICxyfA87xVNXtYjCoBZ/view?usp=sharing
+
 # Backoffice — Autores y libros (React)
 
 Backoffice hecho con React 19, TypeScript y Vite para el Seminario 8 de EA. Es la versión en React del
