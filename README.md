@@ -1,6 +1,31 @@
 # Enllaç Vídeo Explicació Exercici Docker Seminari 10: 
 https://drive.google.com/file/d/18jgTL1If_FZuRICxyfA87xVNXtYjCoBZ/view?usp=sharing
 
+# Documentació:
+
+**1. Referències dels materials consultats**
+- Repositoris del seminari (EA-Seminari10-DevOps-Backend i EA-Seminari10-DevOps-React).
+- Els vídeos proposats.
+- Explicació de classe.
+
+**2. Detall de l'ús de la IA generativa**
+Eina i model d'IA usat: Gemini (Google).
+- **Registre d'usos:**
+- **Registre 1:** Configuració del build local del frontend per connectar-se al backend (src/config/environment.production.ts i docker build):
+  - **Prompt literal:** Quan genero la imatge local del frontend amb docker build -t seminari-frontend ., he de canviar http://localhost:1337 a environment.production.ts pel nom del contenidor (http://backend:1337)?
+  - **Incoherències detectades en la resposta:** Inicialment podia semblar que dins de Docker totes les comunicacions s'han de fer pel nom del contenidor, com fa el backend amb MongoDB (mongodb://mongodb:27017), cosa que faria que el navegador no trobés l'API.
+  - **Solució / adaptació manual:** Vaig comprovar que el Dockerfile compila el frontend amb --mode production (llegint environment.production.ts) i que React s'executa al navegador de l'usuari, així que vaig mantenir http://localhost:1337 i vaig verificar la imatge generada en local amb docker images.
+
+- **Registre 2:** Error de CORS i conflicte de noms en executar els contenidors en local (env.production i docker run):
+  - **Prompt literal:** En executar els contenidors en local, per què el backend bloqueja el frontend al port 4300 i per què em surt l'error The container name /seminari-backend is already in use quan repeteixo el docker run?
+  - **Incoherències detectades en la resposta:** La IA va suggerir primer revisar el codi de src/middleware/Cors.ts i aturar el contenidor amb docker stop, però el codi ja era correcte i docker stop manté el nom ocupat.
+  - **Solució / adaptació manual:** Vaig canviar CORS_ORIGIN=http://localhost:4200 a CORS_ORIGIN=http://localhost:4300 al meu env.production (copiat de env.production.example), i vaig netejar els contenidors antics amb docker rm -f abans de tornar a executar els contenidors i comprovar-los amb docker ps.
+
+- **Registre 3:** Verificació de la demo entre contenidors i orquestració conjunta (docker-compose.yml i proves):
+  - **Prompt literal:** Quan obro http://localhost:4300 a la demo em surt el missatge Falta el token, i com puc aixecar frontend, backend i MongoDB junts per al vídeo si estan en carpetes separades?
+  - **Incoherències detectades en la resposta:** La IA va proposar inicialment una ruta genèrica ./backend al docker-compose.yml i un depends_on simple sense esperar que MongoDB estigués preparat per acceptar connexions.
+  - **Solució / adaptació manual:** Vaig confirmar a src/routes/Author.ts que l'error 401 (Falta el token) demostra que el frontend i el backend ja es comuniquen (completant la demo amb curl http://localhost:1337/ping i /api-docs), vaig posar la ruta relativa ../../Backend/EA-Seminari10-DevOps-Backend al docker-compose.yml amb healthcheck a mongodb, i vaig excloure docker-compose.yml al .dockerignore.
+
 # Backoffice — Autores y libros (React)
 
 Backoffice hecho con React 19, TypeScript y Vite para el Seminario 8 de EA. Es la versión en React del
