@@ -1,0 +1,45 @@
+services:
+  mongodb:
+    image: mongo:8
+    container_name: seminari-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ../../Backend/EA-Seminari10-DevOps-Backend
+    container_name: seminari-backend
+    ports:
+      - "1337:1337"
+    environment:
+      NODE_ENV: production
+      MONGO_URL: mongodb://mongodb:27017/seminari7
+      SERVER_PORT: 1337
+      CORS_ORIGIN: http://localhost:4300
+      JWT_SECRET: ${JWT_SECRET:-seminari10-local-access-secret-cambiame}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-seminari10-local-refresh-secret-cambiame}
+      JWT_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+    container_name: seminari-frontend
+    ports:
+      - "4300:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
